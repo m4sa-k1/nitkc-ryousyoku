@@ -1,0 +1,42 @@
+name: Test Menu Extraction
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ryousyoku/**'
+      - 'tests/**'
+      - '.github/workflows/test-menu.yml'
+      - '.github/workflows/check-menu.yml'
+  pull_request:
+    paths:
+      - 'ryousyoku/**'
+      - 'tests/**'
+      - '.github/workflows/test-menu.yml'
+      - '.github/workflows/check-menu.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r ryousyoku/requirements.txt
+      - run: python -m unittest discover -s ryousyoku/scripts -p 'test_*.py' -v
+      - name: 公開JSONと抽出結果の一致を確認
+        run: |
+          if compgen -G "ryousyoku/files/*.pdf" > /dev/null; then
+            python ryousyoku/scripts/extract_menus.py --allow-held
+            git diff --exit-code -- ryousyoku/data/parsed/
+            if [ -n "$(git ls-files --others --exclude-standard -- ryousyoku/data/parsed/)" ]; then
+              echo '未登録の生成JSONがあります。'
+              exit 1
+            fi
+          fi

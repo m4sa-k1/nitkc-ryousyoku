@@ -1,0 +1,86 @@
+name: Check Menu Update
+
+on:
+  schedule:
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+  issues:
+    types: [closed]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: menu-update-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check-and-update:
+    if: github.event_name != 'issues' || (github.event.issue.user.login == 'github-actions[bot]' && startsWith(github.event.issue.body, '<!-- ryousyoku-menu-alert:v1:'))
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@v4
+
+      - name: Python環境をセットアップ
+        id: setup-python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 依存ライブラリをインストール
+        id: install-dependencies
+        run: pip install -r ryousyoku/requirements.txt
+
+      - name: 献立チェック・更新スクリプトを実行
+        id: download-menu
+        env:
+          MENU_DIAGNOSTICS_DIR: ${{ github.workspace }}/menu-extraction-reports
+        working-directory: ryousyoku
+        run: python scripts/check_and_process.py
+
+      - name: 献立JSONを抽出・検証
+        id: extract-menus
+        continue-on-error: true
+        working-directory: ryousyoku
+        run: python scripts/extract_menus.py --reports ../menu-extraction-reports
+
+      - name: 抽出候補と診断結果を保存
+        id: upload-reports
+        continue-on-error: true
+        if: always() && !cancelled() && (steps.extract-menus.outcome != 'skipped' || steps.download-menu.outcome == 'failure')
+        uses: actions/upload-artifact@v4
+        with:
+          name: menu-extraction-reports
+          path: menu-extraction-reports/
+          retention-days: 30
+
+      - name: 変更をコミット・プッシュ
+        id: publish-menu
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ryousyoku/files/ ryousyoku/images/ ryousyoku/data/
+          git diff --staged --quiet || git commit -m "chore: update menu $(date -u +'%Y-%m-%d %H:%M UTC')"
+          git push
+
+      - name: 異常Issueを作成・更新し解決済みIssueを閉じる
+        if: always() && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SETUP_OUTCOME: ${{ steps.setup-python.outcome }}
+          DEPENDENCIES_OUTCOME: ${{ steps.install-dependencies.outcome }}
+          DOWNLOAD_OUTCOME: ${{ steps.download-menu.outcome }}
+          EXTRACT_OUTCOME: ${{ steps.extract-menus.outcome }}
+          ARTIFACT_OUTCOME: ${{ steps.upload-reports.outcome }}
+          PUBLISH_OUTCOME: ${{ steps.publish-menu.outcome }}
+          ARTIFACT_URL: ${{ steps.upload-reports.outputs.artifact-url }}
+        run: python ryousyoku/scripts/notify_menu_issues.py
+
+      - name: 献立JSONの確認待ち・抽出失敗を通知
+        if: always() && (steps.extract-menus.outcome == 'failure' || steps.upload-reports.outcome == 'failure')
+        run: |
+          echo '献立JSONまたは診断結果の保存に確認が必要です。Issueと実行ログを確認してください。'
+          exit 1

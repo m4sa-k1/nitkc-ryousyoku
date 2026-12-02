@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>香川高専 詫間キャンパス 寮食献立 | ryousyoku.m4sak1.me</title>
+    <meta name="description" content="香川高等専門学校（香川高専）詫間キャンパス学生寮食堂の週間献立表。今週の朝食・昼食・夕食メニューの文字表示・献立画像・PDFアーカイブを毎日自動更新で掲載しています。">
+    <link rel="canonical" href="https://ryousyoku.m4sak1.me/">
+    <meta property="og:title" content="香川高専 詫間キャンパス 寮食献立">
+    <meta property="og:description" content="香川高専詫間キャンパス学生寮食堂の週間献立表。今週の朝食・昼食・夕食メニューの文字表示・献立画像・PDFアーカイブを掲載しています。">
+    <meta property="og:url" content="https://ryousyoku.m4sak1.me/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="香川高専 詫間キャンパス 寮食献立">
+    <meta property="og:locale" content="ja_JP">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="香川高専 詫間キャンパス 寮食献立">
+    <meta name="twitter:description" content="香川高専詫間キャンパス学生寮食堂の週間献立表（文字表示・画像・PDFアーカイブ）。">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "香川高専 詫間キャンパス 寮食献立",
+      "alternateName": ["香川高専 寮食", "詫間キャンパス 寮食献立"],
+      "url": "https://ryousyoku.m4sak1.me/",
+      "description": "香川高等専門学校詫間キャンパス学生寮食堂の週間献立表（文字表示・献立画像・PDFアーカイブ）"
+    }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍚</text></svg>">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#ff8c42">
+    <link rel="apple-touch-icon" href="images/icon.svg">
+</head>
+<body>
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <header class="site-header">
+        <h1>寮食献立</h1>
+    </header>
+
+    <main class="content">
+        <section class="block" id="latest">
+            <div class="section-header-row">
+                <h2 id="latest-heading">今週の献立</h2>
+                <button id="back-to-latest-btn" class="back-latest-btn" type="button" hidden>今週に戻る</button>
+            </div>
+            <p id="latest-period" class="latest-period"></p>
+
+            <div class="view-mode-switch" role="tablist" aria-label="表示形式">
+                <button type="button" class="view-mode-btn active" id="mode-btn-text" role="tab" aria-selected="true" data-mode="text">文字</button>
+                <button type="button" class="view-mode-btn" id="mode-btn-image" role="tab" aria-selected="false" data-mode="image">画像</button>
+            </div>
+
+            <div id="structured-menu-view" class="structured-menu-view"></div>
+
+            <div id="image-menu-view" class="image-menu-view" hidden>
+                <img id="latest-image" src="" alt="香川高専 詫間キャンパス 今週の寮食献立" class="latest-menu-image">
+            </div>
+
+            <div class="pdf-action-row">
+                <a id="latest-pdf-link" href="" class="pdf-link-btn" target="_blank" rel="noopener noreferrer">📥 元のPDFを開く・ダウンロード</a>
+            </div>
+        </section>
+
+        <section class="block" id="archive">
+            <h2>過去の献立一覧</h2>
+            <ul id="menu-list">
+                <!-- ここはJSで動的に生成 -->
+            </ul>
+            <button id="load-more-btn" class="load-more-btn" style="display: none;">もっと表示する</button>
+        </section>
+
+    <div id="image-modal" class="modal">
+        <span class="modal-close" id="modal-close">&times;</span>
+        <img id="modal-image" class="modal-content" src="">
+        <div style="text-align: center; margin-top: 16px;">
+            <a id="modal-download-btn" href="" class="download-btn" target="_blank" rel="noopener noreferrer">📥 元のPDFを開く・ダウンロード</a>
+        </div>
+    </div>
+    </main>
+
+    <footer class="site-footer">
+        <p class="footer-copyright">&copy; 2026 m4sak1</p>
+        <p class="footer-links">
+            <a href="terms.html">利用規約</a> | <a href="about.html">しくみ</a><br><a href="https://www.kagawa-nct.ac.jp/dormitoryE/kondate.pdf" target="_blank">ソース(リンクは変更される可能性があります)</a>
+        </p>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch(registrationError => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

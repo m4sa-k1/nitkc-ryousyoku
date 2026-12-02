@@ -1,0 +1,16 @@
+{
+  "name": "寮食献立アーカイブ",
+  "short_name": "寮食献立",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff8f0",
+  "theme_color": "#ff8c42",
+  "icons": [
+    {
+      "src": "images/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

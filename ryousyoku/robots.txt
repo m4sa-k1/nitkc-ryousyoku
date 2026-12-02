@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ryousyoku.m4sak1.me/sitemap.xml

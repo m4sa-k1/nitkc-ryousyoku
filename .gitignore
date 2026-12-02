@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+/.menu-work/
+/menu-extraction-reports/

@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dormitory weekly menu",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "filename": {
+          "type": "string",
+          "pattern": "^\\d{8}-\\d{8}\\.pdf$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "parser_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "enum": [
+            "table_text",
+            "reviewed_transcription"
+          ]
+        }
+      },
+      "required": [
+        "filename",
+        "sha256",
+        "parser_version",
+        "method"
+      ]
+    },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "format": "date"
+        },
+        "timezone": {
+          "const": "Asia/Tokyo"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "timezone"
+      ]
+    },
+    "document_type": {
+      "const": "menu"
+    },
+    "notices": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "days": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/day"
+      },
+      "minItems": 1,
+      "maxItems": 7
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "const": "printed_total_mismatch"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "option": {
+            "enum": [
+              "A",
+              "B",
+              "standard"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "date",
+          "option"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "source",
+    "period",
+    "document_type",
+    "notices",
+    "days",
+    "warnings"
+  ],
+  "$defs": {
+    "nutrition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "energy_kcal": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "protein_g": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "fat_g": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "salt_g": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "required": [
+        "energy_kcal",
+        "protein_g",
+        "fat_g",
+        "salt_g"
+      ]
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "enum": [
+            "A",
+            "B",
+            "standard"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "nutrition": {
+          "$ref": "#/$defs/nutrition"
+        }
+      },
+      "required": [
+        "id",
+        "items",
+        "nutrition"
+      ]
+    },
+    "meal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "listed",
+            "not_listed",
+            "not_served"
+          ]
+        },
+        "common_items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/option"
+          },
+          "maxItems": 2
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "status",
+        "common_items",
+        "options",
+        "notes"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "listed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "options": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "options": {
+                "maxItems": 0
+              },
+              "common_items": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "day": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "meals": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "breakfast": {
+              "$ref": "#/$defs/meal"
+            },
+            "lunch": {
+              "$ref": "#/$defs/meal"
+            },
+            "dinner": {
+              "$ref": "#/$defs/meal"
+            }
+          },
+          "required": [
+            "breakfast",
+            "lunch",
+            "dinner"
+          ]
+        },
+        "printed_daily_totals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "enum": [
+                  "A",
+                  "B",
+                  "standard"
+                ]
+              },
+              "nutrition": {
+                "$ref": "#/$defs/nutrition"
+              }
+            },
+            "required": [
+              "id",
+              "nutrition"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "date",
+        "meals",
+        "printed_daily_totals"
+      ]
+    }
+  }
+}
