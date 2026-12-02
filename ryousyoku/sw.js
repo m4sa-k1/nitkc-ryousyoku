@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ryousyoku-cache-v6';
-const DATA_CACHE_NAME = 'ryousyoku-data-cache-v6';
+const CACHE_NAME = 'ryousyoku-cache-v7';
+const DATA_CACHE_NAME = 'ryousyoku-data-cache-v7';
 
 // キャッシュする静的アセット
 const STATIC_ASSETS = [
