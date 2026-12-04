@@ -127,7 +127,7 @@ python -m unittest discover -s ryousyoku/scripts -p 'test_*.py' -v
 python ryousyoku/scripts/extract_menus.py --allow-held
 ```
 
-データ仕様の詳細は [docs/menu-json-spec.md](docs/menu-json-spec.md) および [docs/menu-data-api.md](docs/menu-data-api.md) を参照してください。
+解析・検証・公開ワークフローの詳細は [docs/parsing-workflow.md](docs/parsing-workflow.md)、データ仕様の詳細は [docs/menu-json-spec.md](docs/menu-json-spec.md) および [docs/menu-data-api.md](docs/menu-data-api.md) を参照してください。
 
 ## ライセンスと行動規範
 
