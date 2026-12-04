@@ -1,8 +1,6 @@
 name: Check Menu Update
 
 on:
-  schedule:
-    - cron: "0 15 * * *"
   workflow_dispatch:
   issues:
     types: [closed]
